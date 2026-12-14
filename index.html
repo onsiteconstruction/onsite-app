@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Onsite</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Onsite">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#11325E">
+<style>html,body{margin:0;height:100%;background:#11325E;color:#fff;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.w{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:14px;text-align:center;padding:0 30px}
+.w img{width:72px;height:72px;border-radius:16px}.w p{opacity:.8;font-size:14px;margin:0}</style>
+</head>
+<body>
+<div class="w" id="w"><img src="icon-192.png" alt=""><p>Loading Onsite…</p></div>
+<script>
+// Onsite Construction staff app. The screens come from Google (Onsite Jobs folder) and are kept on this phone,
+// so the app opens with no signal. Clock-ins made offline are sent when coverage comes back.
+var API = 'https://script.google.com/macros/s/AKfycbwPxBeitRv_ASDAaIswr0QxssaPGvqjzuQqyOknedHYLzFKUK7ILgLVH00We_Zy0RWG/exec';
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+function show(html) {
+  var inj = '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">' +
+    '<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">' +
+    '<script>window.ONSITE_API=' + JSON.stringify(API) + ';<\/script>';
+  html = html.replace('<base target="_top">', '').replace('<head>', '<head>' + inj);
+  document.open(); document.write(html); document.close();
+}
+var cached = null;
+try { cached = localStorage.getItem('onsiteUI'); } catch (e) {}
+fetch(API + '?ui=raw&t=' + Date.now()).then(function (r) { return r.text(); }).then(function (h) {
+  if (h.indexOf('var URLTOK') < 0) throw new Error('bad');
+  try { localStorage.setItem('onsiteUI', h); } catch (e) {}
+  if (!cached) show(h);
+}).catch(function () {
+  if (!cached) document.getElementById('w').innerHTML = '<img src="icon-192.png" alt=""><p>Open Onsite once with signal to set it up on this phone. After that it works without signal.</p>';
+});
+if (cached) show(cached);
+</script>
+</body>
+</html>
