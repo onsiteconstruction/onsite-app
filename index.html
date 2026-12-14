@@ -34,11 +34,13 @@ try { cached = localStorage.getItem('onsiteUI'); } catch (e) {}
 fetch(API + '?ui=raw&t=' + Date.now()).then(function (r) { return r.text(); }).then(function (h) {
   if (h.indexOf('var URLTOK') < 0) throw new Error('bad');
   try { localStorage.setItem('onsiteUI', h); } catch (e) {}
-  if (!cached) show(h);
+  if (!cached) later(function () { show(h); });
 }).catch(function () {
   if (!cached) document.getElementById('w').innerHTML = '<img src="icon-192.png" alt=""><p>Open Onsite once with signal to set it up on this phone. After that it works without signal.</p>';
 });
-if (cached) show(cached);
+// Wait until this loader page has finished loading, otherwise iPhone adds the app underneath it instead of replacing it.
+function later(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(fn, 0); }); else setTimeout(fn, 0); }
+if (cached) later(function () { show(cached); });
 </script>
 </body>
 </html>
